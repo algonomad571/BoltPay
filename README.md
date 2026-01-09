@@ -2,6 +2,15 @@
 
 A high-performance payment gateway simulator built with Go and BoltDB, demonstrating microservice architecture, event-driven design, and high-concurrency processing patterns.
 
+## Scope & Disclaimer
+
+This project is a **single-node payment gateway simulator** designed to demonstrate
+core backend and systems concepts such as idempotency, event-driven processing,
+concurrency, and fault handling.
+
+Distributed systems components (multi-region deployment, Kafka, Redis, Kubernetes)
+are discussed in the context of **design extensions**, not fully implemented features.
+
 ## 🏗️ Architecture Overview
 
 This system simulates a real-world payment gateway infrastructure with the following microservices:
@@ -40,6 +49,28 @@ This system simulates a real-world payment gateway infrastructure with the follo
                   │ - Event Proc.   │
                   └─────────────────┘
 ```
+
+## Design Decisions & Trade-offs
+
+### Why BoltDB instead of Postgres/MySQL?
+- Single-node ACID guarantees with minimal operational complexity
+- Embedded storage avoids network latency for a simulator
+- Suitable for demonstrating transaction semantics and consistency
+
+### Why goroutine worker pools?
+- Bounded concurrency prevents resource exhaustion
+- Easier backpressure handling than unbounded goroutines
+- Predictable throughput under load
+
+### Why async event processing?
+- Decouples payment processing from notifications
+- Improves request latency by moving non-critical work off the request path
+
+### Why idempotency keys at API level?
+- Required for financial correctness
+- Prevents duplicate charges under retries
+- Mirrors real-world Stripe/PayPal behavior
+
 
 ## 🚀 Features
 
@@ -330,6 +361,14 @@ curl -X POST http://localhost:8080/api/v1/payments \
 - Background processing for non-critical operations
 - Caching of frequently accessed data
 
+## Benchmarking Methodology
+
+- Benchmarks executed on a single-node local machine
+- Load generated using built-in simulator and Apache Bench
+- Latency measured end-to-end from HTTP request to response
+- Throughput measured under steady-state load
+- Metrics averaged over multiple runs
+
 ## 🔒 Security Features
 
 ### Data Protection
@@ -505,7 +544,7 @@ payment-gateway-simulator/
 4. Ensure all tests pass
 5. Submit a pull request
 
-## 📈 Roadmap
+## 📈 Potential Extensions
 
 ### Planned Features
 - [ ] GraphQL API support
@@ -526,6 +565,8 @@ payment-gateway-simulator/
 - [ ] Event streaming with Kafka integration
 - [ ] Memory optimization and profiling
 - [ ] CPU optimization with pprof analysis
+
+These features are intentionally not implemented to keep the core system focused and debuggable.
 
 ## 📝 License
 
